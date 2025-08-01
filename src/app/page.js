@@ -1,103 +1,157 @@
-import Image from "next/image";
+"use client";
+
+import OperatorCard from "@/components/Operators";
+import operatorsData from "./operatorsData.json";
+import { useState, useRef, useEffect } from "react";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const filterRef = useRef(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (filterRef.current && !filterRef.current.contains(event.target)) {
+        setIsFilterOpen(false);
+      }
+    }
+
+    if (isFilterOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isFilterOpen]);
+
+  return (
+    <div className="relative bg-white grid grid-rows-[auto_auto] gap-8">
+      <div className="px-4 py-4 md:px-12 md:py-8">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="font-bold text-[30px] leading-none mb-1">
+              Ferry Operators
+            </div>
+            <div className="text-[16px]">
+              Discover the{" "}
+              <span className="font-semibold">57 ferry operators</span> we work
+              with
+            </div>
+          </div>
+          <button className="bg-[#00afd4] blue-400 text-white rounded-lg text-xl px-8 py-2 hidden md:block">
+            {">"} Book Your Tickets
+          </button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <div className="flex justify-between items-center w-full">
+          <div className="flex gap-4 flex-1 md:flex-none">
+            <div
+              className="relative rounded-lg"
+              style={{ border: "1px solid rgba(0, 0, 0, 0.2)" }}
+            >
+              <div
+                className="flex items-center gap-2 px-4 py-2 cursor-pointer"
+                onClick={() => setIsFilterOpen(!isFilterOpen)}
+              >
+                <img
+                  className="h-[18px]"
+                  src={
+                    isFilterOpen
+                      ? "/images/filters.png"
+                      : "/images/filters-close.png"
+                  }
+                />
+                <div className="font-semibold">Filters</div>
+              </div>
+
+              {isFilterOpen && (
+                <div
+                  ref={filterRef}
+                  className="absolute left-0 top-full bg-white w-[90vw] md:w-[400px] mt-4 "
+                >
+                  <div
+                    className="rounded-lg"
+                    style={{ border: "1px solid rgba(0, 0, 0, 0.2)" }}
+                  >
+                    <div className="flex justify-between items-center px-4 pt-4">
+                      <div>Filters</div>
+                      <img
+                        onClick={() => setIsFilterOpen(false)}
+                        className="h-[15px]"
+                        src="/images/cross.png"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1 p-4">
+                      <div>Operating In</div>
+                      <div className="relative w-full">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <img src="/images/country.png" />
+                        </div>
+
+                        <select className="block w-full appearance-none bg-white border border-gray-300 rounded-md py-2 pl-8 pr-8 text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                          <option>Select A Country</option>
+                          <option>India</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div
+                      className="flex flex-col gap-1 p-4"
+                      style={{ borderTop: "1px solid rgba(0, 0, 0, 0.2)" }}
+                    >
+                      <div>Ferry Types</div>
+                      <label className="inline-flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          className="form-checkbox h-4 w-4 text-black rounded focus:ring-black"
+                        />
+                        <span>Normal ferries</span>
+                      </label>
+                      <label className="inline-flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          className="form-checkbox h-4 w-4 rounded focus:ring-black"
+                        />
+                        <span>High-speed ferries</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div
+              className="flex items-center gap-2 px-4 py-2 flex-1 md:flex-none w-full md:w-auto rounded-lg cursor-pointer"
+              style={{ border: "1px solid rgba(0, 0, 0, 0.2)" }}
+            >
+              <img className="h-[18px]" src="/images/sort.png" />
+              <div className="font-semibold">Sort By: Reviews</div>
+            </div>
+            <div
+              className="items-center gap-2 px-6 py-2 rounded-lg hidden md:flex"
+              style={{ border: "1px solid rgba(0, 0, 0, 0.2)" }}
+            >
+              <img className="h-[18px]" src="/images/search.png" />
+              <div className="font-semibold">Search</div>
+            </div>
+          </div>
+          <div
+            className="items-center gap-2 px-6 py-2 rounded-lg hidden md:flex cursor-pointer"
+            style={{ border: "1px solid rgba(0, 0, 0, 0.2)" }}
+          >
+            <img className="h-[18px]" src="/images/map.png" />
+            <div className="font-semibold">Live Map View</div>
+          </div>
+        </div>
+        <div className="row-span-1">
+          <div className="flex flex-col gap-6">
+            {operatorsData?.map((data, index) => {
+              return (
+                <OperatorCard key={`operator-${index}`} operatorData={data} />
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
